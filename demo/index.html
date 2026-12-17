@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunset Realty — Find Your Home</title>
+<style>
+  :root{
+    --ink:#1c2430; --paper:#ffffff; --soft:#f4f6f9; --line:#e3e8ef;
+    --brand:#0e6e5c; --brand-dark:#0a5546; --accent:#e8b04b; --muted:#6b7684;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--soft);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}
+  header h1{font-size:20px;font-weight:700}
+  header nav span{margin-left:18px;font-size:14px;opacity:.85}
+  .hero{max-width:900px;margin:40px auto;padding:0 24px}
+  .hero h2{font-size:34px;line-height:1.2}
+  .hero p{color:var(--muted);margin-top:10px;font-size:16px}
+  .badge{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:13px;color:var(--brand-dark);font-weight:600;margin-top:16px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:640px;margin:28px auto;box-shadow:0 2px 10px rgba(20,40,60,.05)}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 5px}
+  input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+  button.primary{width:100%;margin-top:20px;background:var(--brand);color:#fff;border:none;border-radius:8px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+  button.primary:hover{background:var(--brand-dark)}
+  /* chat panel */
+  #chatPanel{display:none}
+  .chatHead{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+  .dot{width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .chatHead b{font-size:15px}
+  .chatHead small{display:block;color:var(--muted);font-size:12px}
+  .speed{margin-left:auto;background:#e6f5ef;color:var(--brand-dark);font-size:12px;font-weight:700;padding:4px 10px;border-radius:14px}
+  .msgs{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:82%;padding:10px 14px;border-radius:12px;font-size:14.5px;line-height:1.45;white-space:pre-line}
+  .bot{background:var(--soft);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:3px}
+  .lead{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+  .typing{display:inline-flex;gap:4px;padding:12px 14px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}
+  .typing i:nth-child(3){animation-delay:.4s}
+  @keyframes b{0%,100%{opacity:.3}50%{opacity:1}}
+  .bookBar{display:none;margin-top:16px;background:#e6f5ef;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;font-size:14px}
+  .bookBar b{color:var(--brand-dark)}
+  .foot{max-width:900px;margin:30px auto;padding:0 24px;color:var(--muted);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏡 Sunset Realty</h1>
+  <nav><span>Listings</span><span>Agents</span><span>Contact</span></nav>
+</header>
+
+<div class="hero">
+  <h2>Find your home in the city you love.</h2>
+  <p>Tell us what you're looking for — our assistant replies instantly, any time of day, and books you with the right agent.</p>
+  <span class="badge">⚡ Demo: powered by Missed-Lead Rescue — every inquiry answered in under 60 seconds</span>
+</div>
+
+<div class="card" id="formCard">
+  <h3 style="margin-bottom:4px">Tell us about your next home</h3>
+  <p style="color:var(--muted);font-size:13px">Takes 30 seconds. We'll reply right away.</p>
+  <label>Your name</label><input id="fname" placeholder="Alex Rivera">
+  <label>Email or WhatsApp</label><input id="fcontact" placeholder="alex@email.com / +1 555 0100">
+  <label>What are you looking for?</label>
+  <select id="fgoal">
+    <option>Buying my first home</option>
+    <option>Upgrading to a bigger home</option>
+    <option>Investment property</option>
+    <option>Selling my current home</option>
+    <option>Just browsing for now</option>
+  </select>
+  <label>Budget (optional)</label><input id="fbudget" placeholder="$400,000">
+  <label>Anything else?</label><textarea id="fnotes" rows="2" placeholder="Need 3 bedrooms, good schools nearby…"></textarea>
+  <button class="primary" onclick="submitLead()">Send inquiry →</button>
+</div>
+
+<div class="card" id="chatPanel">
+  <div class="chatHead">
+    <div class="dot">S</div>
+    <div><b>Sunset Assistant</b><small>AI receptionist · online now</small></div>
+    <span class="speed" id="speedBadge">replied in 12s</span>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="bookBar" id="bookBar">
+    ✅ <b>Viewing booked.</b> Thursday 5:30 PM — confirmation sent to your email.<br>
+    <span style="color:var(--muted)">This is what YOUR clients would experience.</span>
+  </div>
+</div>
+
+<div class="foot">Sunset Realty is a fictional agency — this page is a live demo of the Missed-Lead Rescue service.</div>
+
+<script>
+const name_ = () => document.getElementById('fname').value.trim() || 'there';
+const msgs = document.getElementById('msgs');
+
+function add(cls, text, instant){
+  const el = document.createElement('div');
+  el.className = 'msg ' + cls;
+  if(instant){ el.textContent = text; msgs.appendChild(el); msgs.scrollTop = 1e6; return Promise.resolve(el); }
+  return typeOut(el, text);
+}
+function typeOut(el, text){
+  msgs.appendChild(el); let i = 0;
+  return new Promise(res => {
+    const t = setInterval(() => {
+      el.textContent = text.slice(0, ++i);
+      msgs.scrollTop = 1e6;
+      if(i >= text.length){ clearInterval(t); res(el); }
+    }, 14);
+  });
+}
+function botTyping(){
+  const el = document.createElement('div');
+  el.className = 'msg bot typing'; el.innerHTML = '<i></i><i></i><i></i>';
+  msgs.appendChild(el); msgs.scrollTop = 1e6;
+  return el;
+}
+async function botSay(text){
+  const t = botTyping();
+  await new Promise(r => setTimeout(r, 700 + Math.random()*600));
+  t.remove();
+  await add('bot', text);
+}
+function submitLead(){
+  const goal = document.getElementById('fgoal').value;
+  const budget = document.getElementById('fbudget').value.trim();
+  const notes = document.getElementById('fnotes').value.trim();
+  document.getElementById('formCard').style.display = 'none';
+  const panel = document.getElementById('chatPanel');
+  panel.style.display = 'block';
+  const t0 = Date.now();
+
+  add('lead', `Hi! I'm ${name_()}. ${goal}. ${budget ? 'Budget around ' + budget + '. ' : ''}${notes}`, true);
+
+  (async () => {
+    await botSay(`Hi ${name_()}, thanks for reaching out! 🏡 Great news — we have new listings matching "${goal.toLowerCase()}" coming in this week.`);
+    await botSay(`A quick question so I can match you with the right agent: are you hoping to move in the next 3 months, or is this more of a 6–12 month plan?`);
+
+    // Simulated lead answer (demo auto-advances; in production this is a real conversation)
+    await new Promise(r => setTimeout(r, 1200));
+    add('lead', `Next 3 months — we're serious.`, true);
+
+    await botSay(`Perfect — you're exactly who our senior agent Mara should meet. She has Thursday 5:30 PM or Saturday 11:00 AM open this week. Which works better?`);
+
+    await new Promise(r => setTimeout(r, 1200));
+    add('lead', `Thursday 5:30 PM works.`, true);
+
+    await botSay(`Booked! ✅ Mara will call to confirm details. You'll get an email with her top 3 picks before the meeting.`);
+
+    document.getElementById('speedBadge').textContent = `replied in ${Math.round((Date.now()-t0)/1000)}s`;
+    const bar = document.getElementById('bookBar');
+    bar.style.display = 'block';
+    bar.scrollIntoView({behavior:'smooth', block:'center'});
+  })();
+}
+</script>
+</body>
+</html>
